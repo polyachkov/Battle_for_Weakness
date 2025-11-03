@@ -1,0 +1,40 @@
+version: "3.9"
+
+services:
+  db:
+    image: postgres:16
+    container_name: battle_db
+    restart: always
+    environment:
+      POSTGRES_USER: bfw
+      POSTGRES_PASSWORD: BFWNSU
+      POSTGRES_DB: battlefw
+    ports:
+      - "5432:5432"
+    volumes:
+      - pg_data:/var/lib/postgresql/data
+
+  backend:
+    build: ./BattleFwApplication
+    container_name: battle_backend
+    depends_on:
+      - db
+    environment:
+      SPRING_DATASOURCE_URL: jdbc:postgresql://db:5432/battlefw
+      SPRING_DATASOURCE_USERNAME: bfw
+      SPRING_DATASOURCE_PASSWORD: BFWNSU
+    ports:
+      - "8081:8081"
+
+  frontend:
+    build:
+      context: ./angular/first-angular
+      dockerfile: Dockerfile
+    container_name: battle-frontends
+    ports:
+      - "4200:80"
+    depends_on:
+      - backend
+
+volumes:
+  pg_data:
